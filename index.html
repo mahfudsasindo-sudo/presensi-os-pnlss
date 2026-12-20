@@ -6,7 +6,7 @@
     <title>Presensi Outsourcing — Pengadilan Negeri Lasusua</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
   :root {
     --navy: #062957;
@@ -174,9 +174,54 @@
   .rekap-tbl td.cell-h { color: var(--ok); font-weight: 600; }
   .rekap-tbl td.cell-off { background: var(--gold-soft); color: #6b541b; }
 
-  /* Login Card */
-  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(155deg, #041e40 0%, #062957 46%, #eef3fa 46%, #eef3fa 100%); }
-  .login-card { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: 16px; padding: 28px; box-shadow: 0 20px 44px rgba(6,41,87,0.18); }
+  /* Login Glassmorphic Navy & Emas */
+  .login-wrap { position: relative; min-height: 100vh; width: 100%; overflow-x: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 16px 18px; background: radial-gradient(circle at 18% 12%, #0a469b 0%, #032663 45%, #011842 100%); }
+  .login-bg-svg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .login-shell { position: relative; z-index: 2; width: 100%; max-width: 460px; margin: auto 0; }
+  .login-top-glow { position: absolute; top: -8px; left: 40px; width: 140px; height: 16px; border-radius: 999px; background: radial-gradient(circle, #fff1b5 0%, #e7b442 55%, transparent 80%); filter: blur(8px); opacity: .82; pointer-events: none; }
+  .login-frame { border-radius: 28px; padding: 2px; background: linear-gradient(155deg, #fbe295 0%, #d9a033 18%, rgba(255,255,255,0.94) 48%, rgba(255,255,255,0.78) 100%); box-shadow: 0 24px 60px -14px rgba(1,21,58,0.65); }
+  .login-card { width: 100%; border-radius: 26px; padding: 28px 22px 24px; background: linear-gradient(180deg, rgba(16,74,158,0.94) 0%, rgba(12,61,134,0.88) 28%, rgba(154,190,238,0.88) 50%, rgba(232,241,252,0.94) 68%, rgba(240,246,254,0.97) 100%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .login-badge-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+  .login-badge-line-l { height: 1.5px; flex: 1; max-width: 68px; border-radius: 99px; background: linear-gradient(90deg, transparent, #f5d573); }
+  .login-badge-line-r { height: 1.5px; flex: 1; max-width: 68px; border-radius: 99px; background: linear-gradient(90deg, #f5d573, transparent); }
+  .login-badge-gold { padding: 6px 16px; border-radius: 999px; font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #052354; white-space: nowrap; background: linear-gradient(180deg, #fbe498 0%, #e7b94b 60%, #c89329 100%); box-shadow: 0 4px 12px -3px rgba(0,0,0,0.35); }
+  .login-hero { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px; }
+  .login-hero-sep { width: 1.5px; height: 56px; border-radius: 99px; background: linear-gradient(180deg, rgba(246,213,116,0.2), #f6d574, rgba(246,213,116,0.2)); flex-shrink: 0; }
+  .login-hero-title { font-family: var(--font-display); font-size: 25px; font-weight: 800; line-height: 1.08; color: #fff; text-shadow: 0 2px 6px rgba(1,21,58,0.45); letter-spacing: -0.02em; }
+  .login-hero-accent { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff2bd 0%, #f2c75b 55%, #c98e1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .login-server-bar { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 14px; border-radius: 999px; background: rgba(6,44,107,0.58); border: 1px solid rgba(255,255,255,0.28); color: #fff; font-size: 12.5px; font-weight: 600; margin-bottom: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .login-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.92); box-shadow: 0 6px 16px -8px rgba(6,41,87,0.35); margin-bottom: 18px; gap: 2px; }
+  .login-tab { min-height: 44px; padding: 6px 10px; border: none; border-radius: 999px; background: transparent; color: #062957; font-family: var(--font-body); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .login-tab:hover { background: #eaf2fc; }
+  .login-tab.active { color: #fff; background: linear-gradient(180deg, #0d56b5 0%, #063274 58%, #021c49 100%); box-shadow: 0 6px 14px -5px rgba(3,34,88,0.8), 0 0 0 2px rgba(232,184,75,0.85); }
+  .login-input-pill { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 12px; margin-bottom: 14px; border-radius: 20px; background: rgba(255,255,255,0.89); border: 1px solid rgba(255,255,255,0.96); box-shadow: 0 6px 16px -10px rgba(6,41,87,0.28); transition: background .15s, box-shadow .15s; }
+  .login-input-pill:focus-within { background: #fff; box-shadow: 0 0 0 2.5px rgba(10,70,155,0.42), 0 6px 16px -10px rgba(6,41,87,0.3); }
+  .login-icon-well { width: 40px; height: 40px; border-radius: 50%; background: #e3ecf8; color: #062957; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .login-input-stack { flex: 1; min-width: 0; display: block; cursor: text; }
+  .login-input-label { display: block; font-size: 12.5px; font-weight: 800; color: #062957; line-height: 1.15; }
+  .login-input-stack input { width: 100%; border: none; background: transparent; padding: 3px 0 0; font-size: 14px; color: #062957; font-family: var(--font-body); outline: none; }
+  .login-input-stack input::placeholder { color: #6b7e98; }
+  .login-eye-btn { min-width: 42px; min-height: 42px; border: none; border-radius: 50%; background: transparent; color: #062957; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .login-eye-btn:hover { background: #e3ecf8; }
+  .login-submit-ring { margin-top: 6px; padding: 2px; border-radius: 999px; background: linear-gradient(90deg, #c98e1f 0%, #fce69c 28%, #d9a033 52%, #fff0b5 75%, #c98e1f 100%); box-shadow: 0 12px 24px -8px rgba(2,28,74,0.75); }
+  .login-submit-btn { width: 100%; min-height: 54px; padding: 0 22px; border: none; border-radius: 999px; background: linear-gradient(180deg, #0d4491 0%, #03245b 55%, #01173c 100%); color: #fff; font-family: var(--font-display); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: filter .15s, transform .1s; }
+  .login-submit-btn:hover { filter: brightness(1.1); }
+  .login-submit-btn:active { transform: scale(0.99); }
+  .login-submit-btn:disabled { opacity: .65; cursor: not-allowed; }
+  .login-submit-left { display: flex; align-items: center; gap: 12px; }
+  .login-submit-sep { width: 1px; height: 24px; background: rgba(246,213,116,0.75); }
+  .login-info-pill { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,0.76); border: 1px solid rgba(255,255,255,0.92); color: #062957; }
+  .login-info-sep { width: 1.5px; height: 30px; border-radius: 99px; background: rgba(6,41,87,0.42); flex-shrink: 0; }
+  .login-info-text { margin: 0; font-size: 11.5px; font-weight: 500; line-height: 1.38; color: #0b2c60; }
+  .login-footer-motto { position: relative; z-index: 2; text-align: center; padding-top: 16px; padding-bottom: 4px; }
+  .login-motto-script { font-family: 'Dancing Script', 'Plus Jakarta Sans', cursive; font-size: 26px; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.42); line-height: 1.15; }
+  .login-setup-banner { border-radius: 16px; background: rgba(255,255,255,0.88); border: 1px solid #fff; padding: 12px 14px; text-align: center; margin-bottom: 14px; color: #062957; }
+  @media (max-width: 400px) {
+    .login-card { padding: 22px 16px 20px; }
+    .login-hero-title { font-size: 21px; }
+    .login-hero-accent { font-size: 22px; }
+    .login-tab { font-size: 11.5px; gap: 4px; padding: 6px 6px; }
+  }
 
   /* Kamera */
   .camera-box { position: relative; background: #041e40; border-radius: 12px; overflow: hidden; aspect-ratio: 3/4; max-height: 360px; margin: 12px auto; }
@@ -198,37 +243,192 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="PN Lasusua" />
     <link rel="manifest" href="./manifest.json" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="icon" type="image/png" href="./pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./pwa-512x512.png" />
   </head>
   <body>
     <div id="app">
       <section id="view-login" class="login-wrap">
-  <div class="login-card">
-    <div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.05em">PENGADILAN NEGERI LASUSUA</div>
-    <h2 style="margin:6px 0 4px;font-size:22px">Presensi Online Outsourcing</h2>
-    <div id="wita-clock-login" class="mono" style="font-size:12px;color:var(--muted);margin-bottom:18px">Memuat waktu server WITA...</div>
+  <svg class="login-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gasGoldRib" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#b8801c" />
+        <stop offset="40%" stop-color="#f5d77a" />
+        <stop offset="70%" stop-color="#d7a133" />
+        <stop offset="100%" stop-color="#fce79d" />
+      </linearGradient>
+      <linearGradient id="gasIceWave" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+        <stop offset="55%" stop-color="#dcebff" stop-opacity="0.94" />
+        <stop offset="100%" stop-color="#a9c7f5" stop-opacity="0.92" />
+      </linearGradient>
+      <linearGradient id="gasTopArc" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0e56ba" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#021d52" stop-opacity="0.1" />
+      </linearGradient>
+      <linearGradient id="gasBotNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#032c6e" />
+        <stop offset="55%" stop-color="#022055" />
+        <stop offset="100%" stop-color="#01153a" />
+      </linearGradient>
+    </defs>
+    <path d="M 0 0 L 1440 0 L 1440 245 Q 1080 120 710 265 Q 340 400 0 210 Z" fill="url(#gasTopArc)" />
+    <path d="M 0 365 Q 330 220 740 315 Q 1120 405 1440 260 L 1440 650 Q 980 790 560 725 Q 240 675 0 740 Z" fill="url(#gasIceWave)" />
+    <path d="M -20 555 Q 340 390 780 420 Q 1160 445 1460 278 L 1460 296 Q 1160 468 780 442 Q 340 412 -20 582 Z" fill="url(#gasGoldRib)" opacity="0.92" />
+    <path d="M -20 715 Q 250 795 560 735 Q 920 662 1460 765 L 1460 920 L -20 920 Z" fill="url(#gasBotNavy)" />
+    <path d="M -20 704 Q 240 786 560 724 Q 820 672 1060 712 Q 790 690 545 742 Q 235 805 -20 726 Z" fill="url(#gasGoldRib)" />
+  </svg>
 
-    <div id="setup-admin-box" class="hidden">
-      <p style="font-size:13px;color:var(--muted);margin-top:0">Belum ada Administrator terdaftar. Buat akun Administrator pertama Anda:</p>
-      <div class="field"><label>Username Admin</label><input id="setup-user" type="text" placeholder="admin" /></div>
-      <div class="field"><label>Password (min. 8 karakter)</label><input id="setup-pass" type="password" /></div>
-      <button class="btn" style="width:100%" onclick="handleSetupAdmin()">Buat Akun Administrator</button>
-    </div>
+  <div style="height:8px"></div>
 
-    <div id="login-form-box">
-      <div class="segmented">
-        <button id="tab-role-petugas" class="seg-btn active" onclick="setLoginRole('PETUGAS')">Login Petugas</button>
-        <button id="tab-role-admin" class="seg-btn" onclick="setLoginRole('ADMIN')">Login Administrator</button>
+  <div class="login-shell">
+    <div class="login-top-glow" aria-hidden="true"></div>
+    <div class="login-frame">
+      <div class="login-card">
+        <div class="login-badge-row">
+          <span class="login-badge-line-l" aria-hidden="true"></span>
+          <span class="login-badge-gold">PENGADILAN NEGERI LASUSUA</span>
+          <span class="login-badge-line-r" aria-hidden="true"></span>
+        </div>
+
+        <div class="login-hero">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none" style="flex-shrink:0" aria-hidden="true">
+            <rect x="7" y="12" width="38" height="36" rx="7" stroke="#ffffff" stroke-width="3.5" />
+            <path d="M17 7v9M35 7v9" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M7 22h38" stroke="#ffffff" stroke-width="3" />
+            <rect x="13" y="28" width="5.5" height="4.5" rx="1.2" fill="#ffffff" />
+            <rect x="21.5" y="28" width="5.5" height="4.5" rx="1.2" fill="#ffffff" />
+            <rect x="30" y="28" width="5.5" height="4.5" rx="1.2" fill="#ffffff" />
+            <rect x="13" y="36" width="5.5" height="4.5" rx="1.2" fill="#ffffff" />
+            <rect x="21.5" y="36" width="5.5" height="4.5" rx="1.2" fill="#ffffff" />
+            <circle cx="44" cy="43" r="13" fill="#0b3b84" stroke="#ffffff" stroke-width="3.2" />
+            <path d="M44 36.5V43l4.2 2.4" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M52.5 34.5l2.2 2.2 3.8-4.2" stroke="#f6d574" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="login-hero-sep" aria-hidden="true"></span>
+          <div>
+            <div class="login-hero-title">Presensi Online</div>
+            <div class="login-hero-accent">Outsourcing</div>
+          </div>
+        </div>
+
+        <div class="login-server-bar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#dcebff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="6" rx="1.5" />
+            <rect x="3" y="13" width="18" height="6" rx="1.5" />
+            <path d="M7 6h.01M7 16h.01" />
+          </svg>
+          <span id="wita-clock-login">Waktu Server : Memuat...</span>
+        </div>
+
+        <!-- Setup Admin Pertama Kali -->
+        <div id="setup-admin-box" class="hidden">
+          <div class="login-setup-banner">
+            <div style="font-size:12.5px;font-weight:800;color:#062957">Konfigurasi Pertama Administrator</div>
+            <div style="font-size:11.5px;color:#3b5273;margin-top:3px">Belum ada Administrator terdaftar. Buat akun pertama Anda.</div>
+          </div>
+          <form onsubmit="event.preventDefault();handleSetupAdmin()">
+            <div class="login-input-pill">
+              <span class="login-icon-well" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="#062957"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.14 0-7.5 2.02-7.5 4.5V20h15v-1.5c0-2.48-3.36-4.5-7.5-4.5Z"/></svg>
+              </span>
+              <label class="login-input-stack">
+                <span class="login-input-label">Username Admin</span>
+                <input id="setup-user" type="text" placeholder="contoh: admin" autocomplete="username" required />
+              </label>
+            </div>
+            <div class="login-input-pill">
+              <span class="login-icon-well" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#062957" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="#062957" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="#e3ecf8" stroke="none"/></svg>
+              </span>
+              <label class="login-input-stack">
+                <span class="login-input-label">Password (min. 8 karakter)</span>
+                <input id="setup-pass" type="password" placeholder="Buat password kuat" autocomplete="new-password" minlength="8" required />
+              </label>
+            </div>
+            <div class="login-submit-ring">
+              <button type="submit" class="login-submit-btn">
+                <span class="login-submit-left">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                  <span class="login-submit-sep"></span>
+                </span>
+                <span>Buat Administrator</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f6d574" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l5 5-5 5"/><path d="M13 7l5 5-5 5"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Form Login Utama -->
+        <div id="login-form-box">
+          <div class="login-tabs" role="tablist">
+            <button type="button" id="tab-role-petugas" class="login-tab active" onclick="setLoginRole('PETUGAS')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.15.46-2.16 1.24-2.97A9.77 9.77 0 0 0 8 13Zm8 0c-.68 0-1.39.07-2.08.19A4.22 4.22 0 0 1 16 17v2h8v-2c0-2.66-5.33-4-8-4Z"/></svg>
+              <span>Login Petugas</span>
+            </button>
+            <button type="button" id="tab-role-admin" class="login-tab" onclick="setLoginRole('ADMIN')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94a7.9 7.9 0 0 0 .06-.94 7.9 7.9 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54a7.2 7.2 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.9 7.9 0 0 0-.06.94 7.9 7.9 0 0 0 .06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.84a.5.5 0 0 0 .49-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+              <span>Login Administrator</span>
+            </button>
+          </div>
+
+          <form onsubmit="event.preventDefault();handleLogin()">
+            <div class="login-input-pill">
+              <span class="login-icon-well" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="#062957"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.14 0-7.5 2.02-7.5 4.5V20h15v-1.5c0-2.48-3.36-4.5-7.5-4.5Z"/></svg>
+              </span>
+              <label class="login-input-stack">
+                <span class="login-input-label">Username</span>
+                <input id="login-user" type="text" autocomplete="username" placeholder="Masukkan username" required />
+              </label>
+            </div>
+
+            <div class="login-input-pill">
+              <span class="login-icon-well" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#062957" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" fill="#062957" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="#e3ecf8" stroke="none"/></svg>
+              </span>
+              <label class="login-input-stack">
+                <span class="login-input-label">Password</span>
+                <input id="login-pass" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+              </label>
+              <button type="button" class="login-eye-btn" onclick="toggleLoginPassword()" aria-label="Tampilkan atau sembunyikan password">
+                <svg id="login-eye-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C6 20 2 12 2 12a21.8 21.8 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6 0 10 8 10 8a21.8 21.8 0 0 1-2.16 3.19"/>
+                  <path d="M1 1l22 22"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="login-submit-ring">
+              <button type="submit" id="btn-login-submit" class="login-submit-btn">
+                <span class="login-submit-left">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                  <span class="login-submit-sep"></span>
+                </span>
+                <span id="btn-login-label">Masuk ke Sistem</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f6d574" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l5 5-5 5"/><path d="M13 7l5 5-5 5"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="login-info-pill">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#062957" style="flex-shrink:0" aria-hidden="true"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5Zm-1.1 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.7-4.7 1.4 1.4Z"/></svg>
+            <span class="login-info-sep" aria-hidden="true"></span>
+            <p class="login-info-text">Akun petugas dibuat oleh Administrator.<br />Tidak tersedia pendaftaran mandiri.</p>
+          </div>
+        </div>
       </div>
-      <div class="field"><label>Username</label><input id="login-user" type="text" autocomplete="username" placeholder="Masukkan username" /></div>
-      <div class="field"><label>Password</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="Masukkan password" /></div>
-      <button class="btn" style="width:100%" onclick="handleLogin()">Masuk ke Sistem</button>
-      <p style="font-size:12px;color:var(--muted);margin:14px 0 0;text-align:center">
-        Akun petugas dibuat oleh Administrator. Tidak tersedia pendaftaran mandiri.
-      </p>
     </div>
   </div>
+
+  <footer class="login-footer-motto">
+    <div class="login-motto-script">Integritas &middot; Profesional &middot; Melayani</div>
+    <svg viewBox="0 0 220 16" width="176" height="14" style="display:block;margin:2px auto 0" aria-hidden="true">
+      <path d="M 10 12 Q 105 -2 210 7" fill="none" stroke="#ebb844" stroke-width="3.2" stroke-linecap="round" />
+    </svg>
+  </footer>
 </section>
       <section id="view-petugas" class="hidden">
   <div class="topbar">
@@ -928,6 +1128,46 @@
     CURRENT_ROLE = role;
     document.getElementById('tab-role-petugas').classList.toggle('active', role === 'PETUGAS');
     document.getElementById('tab-role-admin').classList.toggle('active', role === 'ADMIN');
+    const userInp = document.getElementById('login-user');
+    if (userInp) userInp.placeholder = role === 'ADMIN' ? 'Masukkan username admin' : 'Masukkan username';
+  }
+  function toggleLoginPassword() {
+    const inp = document.getElementById('login-pass');
+    const icon = document.getElementById('login-eye-icon');
+    if (!inp) return;
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    if (!icon) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    while (icon.firstChild) icon.removeChild(icon.firstChild);
+    if (show) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z');
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '3');
+      icon.appendChild(p); icon.appendChild(c);
+    } else {
+      ['M17.94 17.94A10.94 10.94 0 0 1 12 20C6 20 2 12 2 12a21.8 21.8 0 0 1 5.06-5.94',
+       'M9.9 4.24A9.12 9.12 0 0 1 12 4c6 0 10 8 10 8a21.8 21.8 0 0 1-2.16 3.19',
+       'M1 1l22 22'].forEach(d => {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', d);
+        icon.appendChild(p);
+      });
+    }
+  }
+  function startLoginClock(offsetMs) {
+    if (window.__loginClockTimer) clearInterval(window.__loginClockTimer);
+    function render() {
+      const w = new Date(Date.now() + offsetMs + 8 * 60 * 60 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      const txt = w.getUTCFullYear() + '-' + pad(w.getUTCMonth() + 1) + '-' + pad(w.getUTCDate()) +
+        ' ' + pad(w.getUTCHours()) + ':' + pad(w.getUTCMinutes()) + ':' + pad(w.getUTCSeconds()) + ' WITA';
+      const elClk = document.getElementById('wita-clock-login');
+      if (elClk) elClk.textContent = 'Waktu Server : ' + txt;
+    }
+    render();
+    window.__loginClockTimer = setInterval(render, 1000);
   }
 
   function init() {
@@ -943,8 +1183,14 @@
     ['rkp-bulan','pdf-bulan'].forEach(id => { const f = document.getElementById(id); if (f) f.value = m; });
     ['rkp-tahun','pdf-tahun'].forEach(id => { const f = document.getElementById(id); if (f) f.value = y; });
 
+    startLoginClock(0);
     google.script.run.withSuccessHandler(res => {
-      document.getElementById('wita-clock-login').textContent = 'Waktu Server: ' + res.displayWita;
+      let offsetMs = 0;
+      if (res.dateStr && res.timeStr) {
+        const srvMs = Date.parse(res.dateStr + 'T' + res.timeStr + '+08:00');
+        if (!Number.isNaN(srvMs)) offsetMs = srvMs - Date.now();
+      }
+      startLoginClock(offsetMs);
       document.getElementById('adm-header-time').textContent = res.displayWita;
       document.getElementById('setup-admin-box').classList.toggle('hidden', res.hasAdmin);
       document.getElementById('login-form-box').classList.toggle('hidden', !res.hasAdmin);
@@ -962,10 +1208,20 @@
   function handleLogin() {
     const u = document.getElementById('login-user').value;
     const p = document.getElementById('login-pass').value;
+    const btn = document.getElementById('btn-login-submit');
+    const lbl = document.getElementById('btn-login-label');
+    if (btn) btn.disabled = true;
+    if (lbl) lbl.textContent = 'Memverifikasi...';
     google.script.run.withSuccessHandler(res => {
+      if (btn) btn.disabled = false;
+      if (lbl) lbl.textContent = 'Masuk ke Sistem';
       TOKEN = res.token;
       if (res.user.role === 'ADMIN') enterAdmin(); else loadPetugas();
-    }).withFailureHandler(e => toast(e.message)).apiLogin(u, p, CURRENT_ROLE);
+    }).withFailureHandler(e => {
+      if (btn) btn.disabled = false;
+      if (lbl) lbl.textContent = 'Masuk ke Sistem';
+      toast(e.message);
+    }).apiLogin(u, p, CURRENT_ROLE);
   }
   function handleLogout() {
     google.script.run.apiLogout(TOKEN);
