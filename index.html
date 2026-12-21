@@ -173,6 +173,7 @@
   .rekap-tbl td.cell-t { background: #fffbeb; color: var(--warn); font-weight: 600; }
   .rekap-tbl td.cell-h { color: var(--ok); font-weight: 600; }
   .rekap-tbl td.cell-off { background: var(--gold-soft); color: #6b541b; }
+  .rekap-tbl td.cell-lj { background: #eff5fc; color: #0b3b78; font-weight: 600; }
 
   /* Login Glassmorphic Navy & Emas */
   .login-wrap { position: relative; min-height: 100vh; width: 100%; overflow-x: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 16px 18px; background: radial-gradient(circle at 18% 12%, #0a469b 0%, #032663 45%, #011842 100%); }
@@ -701,12 +702,12 @@
             <div class="card-head">
               <div>
                 <div class="card-title">Atur Shift Petugas Keamanan</div>
-                <div class="card-sub">Shift Siang: 07.30–19.30 WITA · Shift Malam: 19.30–07.30 WITA hari berikutnya.</div>
+                <div class="card-sub">Shift Siang: 07.30–19.30 WITA · Shift Malam: 19.30–07.30 WITA hari berikutnya · Lepas Jaga: 1× Presensi Masuk dari rumah (bebas radius kantor).</div>
               </div>
             </div>
             <div class="grid">
               <div class="field"><label>Petugas Keamanan</label><select id="shf-ptg"></select></div>
-              <div class="field"><label>Jenis Shift</label><select id="shf-jenis"><option value="SIANG">Shift Siang (07.30–19.30)</option><option value="MALAM">Shift Malam (19.30–07.30 +1)</option></select></div>
+              <div class="field"><label>Jenis Shift</label><select id="shf-jenis"><option value="SIANG">Shift Siang (07.30–19.30)</option><option value="MALAM">Shift Malam (19.30–07.30 +1)</option><option value="LEPAS_JAGA">Lepas Jaga (1× · Bebas Radius GPS)</option></select></div>
               <div class="field"><label>Tanggal Mulai</label><input id="shf-mulai" type="date" /></div>
               <div class="field"><label>Tanggal Selesai</label><input id="shf-selesai" type="date" /></div>
             </div>
@@ -782,7 +783,7 @@
               <div class="field"><label>Tanggal</label><input id="mon-tgl" type="date" /></div>
               <div class="field"><label>Kategori</label><select id="mon-kat"><option value="SEMUA">Semua</option><option value="KEAMANAN">Keamanan</option><option value="KEBERSIHAN">Kebersihan</option></select></div>
               <div class="field"><label>Petugas</label><select id="mon-ptg"></select></div>
-              <div class="field"><label>Shift</label><select id="mon-shift"><option value="SEMUA">Semua</option><option value="SIANG">Siang</option><option value="MALAM">Malam</option><option value="REGULER">Reguler</option></select></div>
+              <div class="field"><label>Shift</label><select id="mon-shift"><option value="SEMUA">Semua</option><option value="SIANG">Siang</option><option value="MALAM">Malam</option><option value="LEPAS_JAGA">Lepas Jaga</option><option value="REGULER">Reguler</option></select></div>
               <div class="field"><label>Status</label><select id="mon-status"><option value="SEMUA">Semua</option><option value="TEPAT_WAKTU">Tepat Waktu</option><option value="TERLAMBAT">Terlambat</option><option value="PULANG_CEPAT">Pulang Cepat</option></select></div>
             </div>
             <button class="btn btn-sm" onclick="loadAdminMonitoring()">Terapkan Filter</button>
@@ -1270,16 +1271,20 @@
       LAST_DASHBOARD = data;
       document.getElementById('pet-nama').textContent = data.petugas.nama_lengkap;
       document.getElementById('pet-meta').textContent = data.petugas.kategori + ' · ID ' + (data.petugas.nip_atau_id || data.petugas.petugas_id);
+      const isLJ = data.assignment.jenisShift === 'LEPAS_JAGA';
       document.getElementById('pet-jadwal').textContent =
         data.assignment.isLibur ? 'Hari Libur: ' + data.assignment.keteranganLibur :
         data.assignment.tidakDijadwalkan ? 'Belum ada penugasan shift dari Admin' :
+        isLJ ? 'Jadwal ' + data.assignment.tanggalPenugasan + ': Lepas Jaga (1× Presensi Masuk · Bebas Radius Kantor)' :
         'Jadwal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA' + (data.assignment.lintasHari ? ' (+1 hr)' : '');
       document.getElementById('pet-status-masuk').textContent = data.assignment.masuk ?
-        data.assignment.masuk.waktu_server_wita + ' (' + data.assignment.masuk.status_waktu + ')' : 'Belum presensi';
-      document.getElementById('pet-status-pulang').textContent = data.assignment.pulang ?
-        data.assignment.pulang.waktu_server_wita + ' (' + data.assignment.pulang.status_waktu + ')' : 'Belum presensi';
+        data.assignment.masuk.waktu_server_wita + (isLJ ? ' (LEPAS JAGA)' : ' (' + data.assignment.masuk.status_waktu + ')') :
+        (isLJ ? 'Belum presensi (cukup 1× dari rumah)' : 'Belum presensi');
+      document.getElementById('pet-status-pulang').textContent = isLJ ?
+        'Tidak diperlukan (Lepas Jaga)' :
+        (data.assignment.pulang ? data.assignment.pulang.waktu_server_wita + ' (' + data.assignment.pulang.status_waktu + ')' : 'Belum presensi');
       document.getElementById('btn-masuk').disabled = Boolean(data.assignment.masuk) || data.assignment.isLibur || data.assignment.tidakDijadwalkan || Boolean(data.assignment.izin);
-      document.getElementById('btn-pulang').disabled = !data.assignment.masuk || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
+      document.getElementById('btn-pulang').disabled = isLJ || !data.assignment.masuk || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
     }).withFailureHandler(e => toast(e.message)).apiGetPetugasDashboard(TOKEN);
   }
   function showRiwayatView() {
@@ -1336,7 +1341,8 @@
     navigator.geolocation.getCurrentPosition(
       pos => {
         GPS_POS = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, akurasiGps: pos.coords.accuracy, waktuLokasiIso: new Date(pos.timestamp).toISOString() };
-        info.textContent = 'GPS aktif · Akurasi ±' + Math.round(pos.coords.accuracy) + ' m · ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+        const isLJ = Boolean(LAST_DASHBOARD && LAST_DASHBOARD.assignment && LAST_DASHBOARD.assignment.bebasRadiusGps);
+        info.textContent = (isLJ ? 'Lepas Jaga (bebas radius kantor) · GPS dicatat ±' : 'GPS aktif · Akurasi ±') + Math.round(pos.coords.accuracy) + ' m · ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
       },
       err => {
         let msg = 'GPS gagal: ' + err.message;
@@ -1877,8 +1883,9 @@
           const tr = el('tr');
           tr.appendChild(el('td', s.tanggal_penugasan, 'mono'));
           tr.appendChild(el('td', pet ? pet.nama_lengkap : s.petugas_id));
-          tr.appendChild(el('td', s.jenis_shift, 'txt-ok'));
-          tr.appendChild(el('td', s.jam_masuk + ' – ' + s.jam_pulang + (String(s.lintas_hari) === 'YA' ? ' (+1 hr)' : ''), 'mono'));
+          const isLJ = String(s.jenis_shift) === 'LEPAS_JAGA';
+          tr.appendChild(el('td', isLJ ? 'LEPAS JAGA' : s.jenis_shift, 'txt-ok'));
+          tr.appendChild(el('td', isLJ ? 'Bebas Radius GPS · 1× Masuk' : (s.jam_masuk + ' – ' + s.jam_pulang + (String(s.lintas_hari) === 'YA' ? ' (+1 hr)' : '')), 'mono'));
           const tdA = el('td', null, 't-right');
           const b = el('button', 'Hapus', 'btn-link danger');
           b.onclick = () => google.script.run.withSuccessHandler(() => loadAdminShifts()).apiDeleteShift(TOKEN, s.shift_id);
@@ -2066,7 +2073,7 @@
       ['No','Nama'].forEach(t => htr.appendChild(el('th', t)));
       for (let d = 1; d <= data.daysInMonth; d++) htr.appendChild(el('th', d));
       ['H','T','PC','TPP','I','S','A'].forEach(t => htr.appendChild(el('th', t)));
-      if (data.kategori === 'KEAMANAN') { htr.appendChild(el('th', 'Sng')); htr.appendChild(el('th', 'Mlm')); }
+      if (data.kategori === 'KEAMANAN') { htr.appendChild(el('th', 'Sng')); htr.appendChild(el('th', 'Mlm')); htr.appendChild(el('th', 'LJ')); }
       else htr.appendChild(el('th', 'Lib'));
       thead.appendChild(htr); tbl.appendChild(thead);
 
@@ -2076,12 +2083,12 @@
         tr.appendChild(el('td', idx + 1));
         const tdN = el('td', r.nama_lengkap); tdN.style.textAlign = 'left'; tdN.style.whiteSpace = 'nowrap'; tr.appendChild(tdN);
         r.cells.forEach(c => {
-          const cls = c.kode === 'A' ? 'cell-a' : (c.kode === 'T' || c.kode === 'PC' || c.kode === 'T+PC' || c.kode === 'TPP' ? 'cell-t' : (c.kode === 'H' ? 'cell-h' : (c.kode === 'OFF' ? 'cell-off' : '')));
-          const td = el('td', c.kode + (c.shift ? ' (' + c.shift + ')' : ''), cls);
+          const cls = c.kode === 'A' ? 'cell-a' : (c.kode === 'T' || c.kode === 'PC' || c.kode === 'T+PC' || c.kode === 'TPP' ? 'cell-t' : (c.kode === 'H' ? 'cell-h' : (c.kode === 'LJ' ? 'cell-lj' : (c.kode === 'OFF' ? 'cell-off' : ''))));
+          const td = el('td', c.kode + (c.shift && c.kode !== c.shift ? ' (' + c.shift + ')' : ''), cls);
           tr.appendChild(td);
         });
         [r.h, r.t, r.pc, r.tpp, r.iz, r.sk, r.al].forEach(v => tr.appendChild(el('td', v, 'mono')));
-        if (data.kategori === 'KEAMANAN') { tr.appendChild(el('td', r.sSiang, 'mono')); tr.appendChild(el('td', r.sMalam, 'mono')); }
+        if (data.kategori === 'KEAMANAN') { tr.appendChild(el('td', r.sSiang, 'mono')); tr.appendChild(el('td', r.sMalam, 'mono')); tr.appendChild(el('td', r.lj || 0, 'mono')); }
         else tr.appendChild(el('td', r.libur, 'mono'));
         tbody.appendChild(tr);
       });
