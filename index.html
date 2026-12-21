@@ -456,6 +456,16 @@
         <button id="btn-pulang" class="btn" style="width:100%" onclick="openCameraModal('PULANG')">Presensi Pulang</button>
       </div>
     </div>
+    <div id="card-lepas-jaga" class="card hidden" style="border-top:3px solid #0b3b78;background:#f6faff">
+      <div class="card-head" style="margin-bottom:8px">
+        <div>
+          <div class="stat-label" style="color:#0b3b78">Presensi Lepas Jaga (Khusus Keamanan · 1× / hari · Bebas Radius GPS)</div>
+          <div id="pet-status-lepas" style="font-weight:700;font-size:15px;margin-top:4px;color:#062957">Belum presensi</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#48607e;margin-bottom:12px">Tombol tersendiri, terpisah dari Presensi Masuk &amp; Pulang. Dapat digunakan pagi hari dari rumah meskipun ada jadwal jaga malam di tanggal yang sama.</div>
+      <button id="btn-lepas-jaga" class="btn" style="width:100%;background:#062957" onclick="openCameraModal('LEPAS_JAGA')">Presensi Lepas Jaga</button>
+    </div>
     <div class="card">
       <div class="card-head">
         <div>
@@ -1274,19 +1284,33 @@
       document.getElementById('pet-nama').textContent = data.petugas.nama_lengkap;
       document.getElementById('pet-meta').textContent = data.petugas.kategori + ' · ID ' + (data.petugas.nip_atau_id || data.petugas.petugas_id);
       const isLJ = data.assignment.jenisShift === 'LEPAS_JAGA';
+      const isKeamanan = String(data.petugas.kategori) === 'KEAMANAN';
       document.getElementById('pet-jadwal').textContent =
         data.assignment.isLibur ? 'Hari Libur: ' + data.assignment.keteranganLibur :
         data.assignment.tidakDijadwalkan ? 'Belum ada penugasan shift dari Admin' :
-        isLJ ? 'Jadwal ' + data.assignment.tanggalPenugasan + ': Lepas Jaga (1× Presensi Masuk · Bebas Radius Kantor)' :
+        isLJ ? 'Jadwal ' + data.assignment.tanggalPenugasan + ': Lepas Jaga (Gunakan Tombol Presensi Lepas Jaga)' :
         'Jadwal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA' + (data.assignment.lintasHari ? ' (+1 hr)' : '');
-      document.getElementById('pet-status-masuk').textContent = data.assignment.masuk ?
-        data.assignment.masuk.waktu_server_wita + (isLJ ? ' (LEPAS JAGA)' : ' (' + data.assignment.masuk.status_waktu + ')') :
-        (isLJ ? 'Belum presensi (cukup 1× dari rumah)' : 'Belum presensi');
+      document.getElementById('pet-status-masuk').textContent = isLJ ?
+        'Tidak diperlukan (gunakan tombol Lepas Jaga)' :
+        (data.assignment.masuk ? data.assignment.masuk.waktu_server_wita + ' (' + data.assignment.masuk.status_waktu + ')' : 'Belum presensi');
       document.getElementById('pet-status-pulang').textContent = isLJ ?
-        'Tidak diperlukan (Lepas Jaga)' :
+        'Tidak diperlukan (gunakan tombol Lepas Jaga)' :
         (data.assignment.pulang ? data.assignment.pulang.waktu_server_wita + ' (' + data.assignment.pulang.status_waktu + ')' : 'Belum presensi');
-      document.getElementById('btn-masuk').disabled = Boolean(data.assignment.masuk) || data.assignment.isLibur || data.assignment.tidakDijadwalkan || Boolean(data.assignment.izin);
+      document.getElementById('btn-masuk').disabled = isLJ || Boolean(data.assignment.masuk) || data.assignment.isLibur || data.assignment.tidakDijadwalkan || Boolean(data.assignment.izin);
       document.getElementById('btn-pulang').disabled = isLJ || !data.assignment.masuk || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
+
+      const cardLj = document.getElementById('card-lepas-jaga');
+      if (cardLj) {
+        cardLj.classList.toggle('hidden', !isKeamanan);
+        if (isKeamanan) {
+          const ljRec = data.assignment.lepasJaga || null;
+          document.getElementById('pet-status-lepas').textContent = ljRec ?
+            ljRec.waktu_server_wita + ' (LEPAS JAGA TERCATAT)' : 'Belum presensi (bebas dari rumah)';
+          const btnLj = document.getElementById('btn-lepas-jaga');
+          btnLj.disabled = Boolean(ljRec) || Boolean(data.assignment.izinToday);
+          btnLj.textContent = ljRec ? 'Sudah Presensi Lepas Jaga' : 'Presensi Lepas Jaga';
+        }
+      }
     }).withFailureHandler(e => toast(e.message)).apiGetPetugasDashboard(TOKEN);
   }
   function showRiwayatView() {
@@ -1343,7 +1367,7 @@
     navigator.geolocation.getCurrentPosition(
       pos => {
         GPS_POS = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, akurasiGps: pos.coords.accuracy, waktuLokasiIso: new Date(pos.timestamp).toISOString() };
-        const isLJ = Boolean(LAST_DASHBOARD && LAST_DASHBOARD.assignment && LAST_DASHBOARD.assignment.bebasRadiusGps);
+        const isLJ = CAM_JENIS === 'LEPAS_JAGA';
         info.textContent = (isLJ ? 'Lepas Jaga (bebas radius kantor) · GPS dicatat ±' : 'GPS aktif · Akurasi ±') + Math.round(pos.coords.accuracy) + ' m · ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
       },
       err => {
@@ -1462,7 +1486,8 @@
 
   function openCameraModal(jenis) {
     CAM_JENIS = jenis; SELFIE_DATA = null; GPS_POS = null;
-    document.getElementById('cam-title').textContent = 'Presensi ' + jenis + ' (Kamera Depan)';
+    const lbl = jenis === 'LEPAS_JAGA' ? 'Lepas Jaga' : jenis;
+    document.getElementById('cam-title').textContent = 'Presensi ' + lbl + ' (Kamera Depan)';
     showView('view-presensi');
     refreshGasGps();
     startGasLiveCamera();
@@ -1508,7 +1533,8 @@
     if (!GPS_POS) return toast('Tunggu hingga GPS berhasil dikunci.');
     if (!SELFIE_DATA) return toast('Ambil foto selfie terlebih dahulu.');
     google.script.run.withSuccessHandler(rec => {
-      toast('Presensi ' + CAM_JENIS + ' tercatat (' + rec.status_waktu + ').');
+      const lbl = CAM_JENIS === 'LEPAS_JAGA' ? 'Lepas Jaga' : CAM_JENIS;
+      toast('Presensi ' + lbl + ' tercatat (' + rec.status_waktu + ').');
       stopCamera(); loadPetugas();
     }).withFailureHandler(e => toast(e.message)).apiSubmitPresensi(TOKEN, {
       jenisPresensi: CAM_JENIS,
