@@ -998,6 +998,22 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus Pengajuan Izin & Sakit -->
+<div id="modal-hapus-izin" class="modal-overlay hidden" onclick="closeModal('modal-hapus-izin')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span style="color:var(--danger)">Hapus Pengajuan Izin &amp; Sakit</span><button class="btn-link" onclick="closeModal('modal-hapus-izin')">Tutup</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="hapus-izin-id" />
+      <p id="hapus-izin-msg" style="margin:0 0 12px;font-size:13px;line-height:1.5"></p>
+      <div class="field"><label>Alasan Penghapusan (opsional)</label><input id="hapus-izin-alasan" type="text" placeholder="Contoh: Data uji coba" /></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-hapus-izin')">Batal</button>
+      <button class="btn btn-danger" onclick="submitDeleteIzin()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
       <section id="view-presensi" class="hidden container" style="max-width:480px;padding-top:24px">
   <div class="card" style="border-top:3px solid var(--gold)">
     <div class="card-head">
@@ -2002,16 +2018,39 @@
         tr.appendChild(el('td', i.alasan));
         tr.appendChild(el('td', i.status, i.status === 'DISETUJUI' ? 'txt-ok' : (i.status === 'DITOLAK' ? 'txt-danger' : 'txt-warn')));
         const tdA = el('td', null, 't-right');
+        tdA.style.whiteSpace = 'nowrap';
         if (i.status === 'MENUNGGU') {
           const bOk = el('button', 'Setujui', 'btn btn-sm');
           bOk.onclick = () => google.script.run.withSuccessHandler(() => { toast('Pengajuan disetujui.'); loadAdminIzin(); }).apiDecideIzin(TOKEN, i.izin_id, 'DISETUJUI', '');
           const bNo = el('button', 'Tolak', 'btn btn-danger btn-sm'); bNo.style.marginLeft = '6px';
           bNo.onclick = () => google.script.run.withSuccessHandler(() => { toast('Pengajuan ditolak.'); loadAdminIzin(); }).apiDecideIzin(TOKEN, i.izin_id, 'DITOLAK', '');
           tdA.append(bOk, bNo);
-        } else tdA.textContent = i.diputuskan_oleh || '-';
+        } else {
+          const who = el('span', i.diputuskan_oleh || '-', 'txt-muted');
+          who.style.marginRight = '8px';
+          tdA.appendChild(who);
+        }
+        const bDel = el('button', 'Hapus', 'btn-link danger');
+        bDel.style.marginLeft = '8px';
+        bDel.onclick = () => {
+          document.getElementById('hapus-izin-id').value = i.izin_id;
+          document.getElementById('hapus-izin-alasan').value = '';
+          const rentang = i.tanggal_mulai + (i.tanggal_selesai !== i.tanggal_mulai ? ' s/d ' + i.tanggal_selesai : '');
+          document.getElementById('hapus-izin-msg').textContent =
+            'Yakin menghapus pengajuan ' + i.jenis + ' milik ' + i.nama_petugas + ' (' + rentang + ')? Lampiran terkait di Google Drive juga dipindahkan ke Sampah, dan penghapusan dicatat di Log Aktivitas.';
+          openModal('modal-hapus-izin');
+        };
+        tdA.appendChild(bDel);
         tr.appendChild(tdA); tbody.appendChild(tr);
       });
     }).apiGetAllIzin(TOKEN);
+  }
+  function submitDeleteIzin() {
+    const id = document.getElementById('hapus-izin-id').value;
+    const alasan = document.getElementById('hapus-izin-alasan').value;
+    google.script.run.withSuccessHandler(() => {
+      closeModal('modal-hapus-izin'); toast('Pengajuan izin dihapus dan tercatat di Log Aktivitas.'); loadAdminIzin();
+    }).withFailureHandler(e => toast(e.message)).apiDeleteIzin(TOKEN, id, alasan);
   }
 
   function loadAdminRekap() {
