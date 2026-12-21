@@ -982,6 +982,22 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus Transaksi Presensi -->
+<div id="modal-hapus-presensi" class="modal-overlay hidden" onclick="closeModal('modal-hapus-presensi')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span style="color:var(--danger)">Hapus Transaksi Presensi</span><button class="btn-link" onclick="closeModal('modal-hapus-presensi')">Tutup</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="hapus-presensi-id" />
+      <p id="hapus-presensi-msg" style="margin:0 0 12px;font-size:13px;line-height:1.5"></p>
+      <div class="field"><label>Alasan Penghapusan (opsional)</label><input id="hapus-presensi-alasan" type="text" placeholder="Contoh: Data uji coba" /></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-hapus-presensi')">Batal</button>
+      <button class="btn btn-danger" onclick="submitDeletePresensi()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
       <section id="view-presensi" class="hidden container" style="max-width:480px;padding-top:24px">
   <div class="card" style="border-top:3px solid var(--gold)">
     <div class="card-head">
@@ -1936,6 +1952,15 @@
         const bCat = el('button', 'Catatan', 'btn-link warn'); bCat.style.marginLeft = '10px';
         bCat.onclick = () => { document.getElementById('cat-presensi-id').value = r.presensi_id; document.getElementById('cat-isi').value = ''; openModal('modal-catatan'); };
         tdA.appendChild(bCat);
+        const bDel = el('button', 'Hapus', 'btn-link danger'); bDel.style.marginLeft = '10px';
+        bDel.onclick = () => {
+          document.getElementById('hapus-presensi-id').value = r.presensi_id;
+          document.getElementById('hapus-presensi-alasan').value = '';
+          document.getElementById('hapus-presensi-msg').textContent =
+            'Yakin menghapus transaksi presensi milik ' + r.nama_petugas + ' (' + r.jenis_presensi + ' · ' + r.waktu_server_wita + ')? Foto selfie terkait di Google Drive juga akan dipindahkan ke Sampah, dan penghapusan dicatat di Log Aktivitas.';
+          openModal('modal-hapus-presensi');
+        };
+        tdA.appendChild(bDel);
         if (r.catatan_admin && r.catatan_admin.length) {
           tdA.appendChild(el('div', r.catatan_admin[r.catatan_admin.length - 1].isi, 'note-box'));
         }
@@ -1955,6 +1980,13 @@
     }).withFailureHandler(e => toast(e.message)).apiAddCatatanPresensi(
       TOKEN, document.getElementById('cat-presensi-id').value, document.getElementById('cat-isi').value
     );
+  }
+  function submitDeletePresensi() {
+    const id = document.getElementById('hapus-presensi-id').value;
+    const alasan = document.getElementById('hapus-presensi-alasan').value;
+    google.script.run.withSuccessHandler(() => {
+      closeModal('modal-hapus-presensi'); toast('Transaksi presensi dihapus dan tercatat di Log Aktivitas.'); loadAdminMonitoring();
+    }).withFailureHandler(e => toast(e.message)).apiDeletePresensi(TOKEN, id, alasan);
   }
 
   function loadAdminIzin() {
