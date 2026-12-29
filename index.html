@@ -578,6 +578,7 @@
           </svg>
           <div class="adm-header-left">
             <button class="adm-menu-toggle" onclick="toggleAdmSidebar(true)">Menu</button>
+            <button id="btn-adm-back" class="btn btn-outline btn-sm hidden" type="button" onclick="switchAdminMenu('statistik')" style="padding:5px 10px;font-size:12px">← Kembali</button>
             <div class="adm-header-titles">
               <div id="adm-page-title" class="adm-page-title">Dashboard Statistik</div>
               <div class="adm-page-sub">Ringkasan data dan informasi presensi Pengadilan Negeri Lasusua</div>
@@ -1100,7 +1101,7 @@
   <div class="card" style="border-top:3px solid var(--gold)">
     <div class="card-head">
       <div class="card-title" id="cam-title">Presensi Selfie</div>
-      <button class="btn-link" onclick="closeCameraModal()">Batal</button>
+      <button class="btn-link" onclick="closeCameraModal()">← Kembali</button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f9fd;padding:10px 12px;border-radius:9px;border:1px solid var(--border)">
       <div id="gps-info" class="mono" style="font-size:11.5px;color:var(--muted);flex:1">Mengambil lokasi GPS...</div>
@@ -1298,6 +1299,7 @@
     ['rkp-tahun','pdf-tahun'].forEach(id => { const f = document.getElementById(id); if (f) f.value = y; });
 
     startLoginClock(0);
+    const savedTok = (function() { try { return localStorage.getItem('pn_lasusua_gas_token'); } catch (e) { return null; } })();
     google.script.run.withSuccessHandler(res => {
       let offsetMs = 0;
       if (res.dateStr && res.timeStr) {
@@ -1308,6 +1310,20 @@
       document.getElementById('adm-header-time').textContent = res.displayWita;
       document.getElementById('setup-admin-box').classList.toggle('hidden', res.hasAdmin);
       document.getElementById('login-form-box').classList.toggle('hidden', !res.hasAdmin);
+      if (savedTok) {
+        google.script.run.withSuccessHandler(sRes => {
+          TOKEN = savedTok;
+          if (sRes && sRes.user && sRes.user.role === 'ADMIN') {
+            const savedMenu = (function() { try { return localStorage.getItem('pn_lasusua_gas_menu'); } catch (e) { return null; } })();
+            enterAdmin(savedMenu && MENU_TITLES[savedMenu] ? savedMenu : 'statistik');
+          } else {
+            loadPetugas();
+          }
+        }).withFailureHandler(() => {
+          try { localStorage.removeItem('pn_lasusua_gas_token'); } catch (e) {}
+          TOKEN = null;
+        }).apiGetSession(savedTok);
+      }
     }).withFailureHandler(e => toast(e.message)).apiBootstrap();
   }
 
@@ -1316,7 +1332,8 @@
     const p = document.getElementById('setup-pass').value;
     google.script.run.withSuccessHandler(res => {
       TOKEN = res.token;
-      enterAdmin();
+      try { localStorage.setItem('pn_lasusua_gas_token', res.token); } catch (e) {}
+      enterAdmin('statistik');
     }).withFailureHandler(e => toast(e.message)).apiSetupAdmin(u, p);
   }
   function handleLogin() {
@@ -1330,7 +1347,8 @@
       if (btn) btn.disabled = false;
       if (lbl) lbl.textContent = 'Masuk ke Sistem';
       TOKEN = res.token;
-      if (res.user.role === 'ADMIN') enterAdmin(); else loadPetugas();
+      try { localStorage.setItem('pn_lasusua_gas_token', res.token); } catch (e) {}
+      if (res.user.role === 'ADMIN') enterAdmin('statistik'); else loadPetugas();
     }).withFailureHandler(e => {
       if (btn) btn.disabled = false;
       if (lbl) lbl.textContent = 'Masuk ke Sistem';
@@ -1340,6 +1358,10 @@
   function handleLogout() {
     google.script.run.apiLogout(TOKEN);
     TOKEN = null;
+    try {
+      localStorage.removeItem('pn_lasusua_gas_token');
+      localStorage.removeItem('pn_lasusua_gas_menu');
+    } catch (e) {}
     stopCamera();
     showView('view-login');
     init();
@@ -1377,16 +1399,25 @@
         if (isKebersihan) {
           const imRec = data.assignment.istirahatMulai || null;
           const isRec = data.assignment.istirahatSelesai || null;
-          const lblIm = imRec ? (imRec.waktu_server_wita + ' (' + (imRec.status_waktu === 'PULANG_CEPAT' ? 'Lebih Awal ' + imRec.selisih_menit + ' mnt' : 'TEPAT WAKTU') + ')') : ('Belum presensi (jadwal ' + istM + ' WITA)');
-          const lblIs = isRec ? (isRec.waktu_server_wita + ' (' + (isRec.status_waktu === 'TERLAMBAT' ? 'Terlambat ' + isRec.selisih_menit + ' mnt' : 'TEPAT WAKTU') + ')') : ('Belum presensi (jadwal ' + istS + ' WITA)');
+          const imReady = data.assignment.istirahatMulaiTersedia !== false;
+          const lblIm = imRec
+            ? (imRec.waktu_server_wita + ' (TEPAT WAKTU)')
+            : (!imReady ? ('Belum waktunya · Tersedia pukul ' + istM + ' WITA') : ('Belum presensi (jadwal ' + istM + ' WITA)'));
+          const lblIs = isRec
+            ? (isRec.waktu_server_wita + ' (' + (isRec.status_waktu === 'TERLAMBAT' ? 'Terlambat ' + isRec.selisih_menit + ' mnt' : 'TEPAT WAKTU') + ')')
+            : ('Lewat pukul ' + istS + ' WITA tercatat TERLAMBAT');
           document.getElementById('pet-status-ist-mulai').textContent = lblIm;
           document.getElementById('pet-status-ist-selesai').textContent = lblIs;
           const btnIm = document.getElementById('btn-istirahat-mulai');
           const btnIs = document.getElementById('btn-istirahat-selesai');
-          btnIm.disabled = !data.assignment.masuk || Boolean(imRec) || data.assignment.isLibur || Boolean(data.assignment.izin);
+          btnIm.disabled = !data.assignment.masuk || Boolean(imRec) || !imReady || data.assignment.isLibur || Boolean(data.assignment.izin);
           btnIs.disabled = !imRec || Boolean(isRec) || data.assignment.isLibur || Boolean(data.assignment.izin);
-          btnIm.textContent = imRec ? 'Sudah Istirahat Mulai' : 'Presensi Istirahat Mulai';
+          btnIm.textContent = imRec ? 'Sudah Istirahat Mulai' : (!imReady ? ('Tersedia pukul ' + istM + ' WITA') : 'Presensi Istirahat Mulai');
           btnIs.textContent = isRec ? 'Sudah Istirahat Selesai' : 'Presensi Istirahat Selesai';
+          if (window.__istTimer) clearInterval(window.__istTimer);
+          if (data.assignment.masuk && !imRec && !imReady) {
+            window.__istTimer = setInterval(() => { if (TOKEN) loadPetugas(); }, 15000);
+          }
         }
       }
 
@@ -1640,13 +1671,16 @@
   }
 
   // ===== ADMINISTRATOR (12 MENU) =====
-  function enterAdmin() {
+  function enterAdmin(initialMenu) {
     showView('view-admin');
-    switchAdminMenu('statistik');
+    switchAdminMenu(initialMenu || 'statistik');
   }
   function switchAdminMenu(key) {
     ACTIVE_MENU = key;
+    try { localStorage.setItem('pn_lasusua_gas_menu', key); } catch (e) {}
     document.getElementById('adm-page-title').textContent = MENU_TITLES[key] || 'Administrator';
+    const backBtn = document.getElementById('btn-adm-back');
+    if (backBtn) backBtn.classList.toggle('hidden', key === 'statistik');
     document.querySelectorAll('.adm-nav-item').forEach(b => b.classList.toggle('active', b.dataset.menu === key));
     document.querySelectorAll('.adm-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + key));
     toggleAdmSidebar(false);
