@@ -35,6 +35,12 @@
   h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; color: var(--ink); }
   .hidden { display: none !important; }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .session-splash { display: none; position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #eef3fa 0%, #f5f8fd 55%, #e8eff8 100%); align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: #062957; }
+  .session-splash-spin { width: 34px; height: 34px; border: 3.5px solid #dce5f0; border-top-color: #062957; border-radius: 50%; animation: pnSpin 0.75s linear infinite; }
+  .session-splash-txt { font-family: var(--font-body); font-size: 13.5px; font-weight: 600; color: #54657c; }
+  @keyframes pnSpin { to { transform: rotate(360deg); } }
+  html.has-saved-session #view-login { display: none !important; }
+  html.has-saved-session .session-splash { display: flex !important; }
 
   /* Layout Shell Admin dengan Sidebar Biru Navy & Aksen Emas */
   .adm-shell { display: flex; min-height: 100vh; }
@@ -260,6 +266,13 @@
   .toast { position: fixed; bottom: 20px; right: 20px; max-width: 380px; background: var(--navy-dark); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; z-index: 99; box-shadow: 0 12px 26px rgba(0,0,0,0.24); border-left: 4px solid var(--gold); }
   .note-box { background: var(--gold-soft); color: #6b541b; padding: 8px 12px; border-radius: 9px; font-size: 12px; margin-top: 8px; }
 </style>
+    <script>
+      try {
+        if (localStorage.getItem('pn_lasusua_gas_token')) {
+          document.documentElement.classList.add('has-saved-session');
+        }
+      } catch (e) {}
+    </script>
       <meta name="theme-color" content="#062957" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -271,6 +284,10 @@
     <link rel="icon" type="image/png" sizes="512x512" href="./pwa-512x512.png" />
   </head>
   <body>
+    <div id="session-splash" class="session-splash">
+      <div class="session-splash-spin"></div>
+      <div class="session-splash-txt">Menyiapkan halaman Anda...</div>
+    </div>
     <div id="app">
       <section id="view-login" class="login-wrap">
   <svg class="login-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
@@ -1167,10 +1184,16 @@
   }
   function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function clearSessionSplash() {
+    document.documentElement.classList.remove('has-saved-session');
+  }
   function showView(id) {
     ['view-login','view-petugas','view-admin','view-presensi','view-riwayat'].forEach(v => {
       document.getElementById(v).classList.toggle('hidden', v !== id);
     });
+    if (id !== 'view-login') {
+      clearSessionSplash();
+    }
   }
   function toggleAdmSidebar(open) {
     document.getElementById('adm-sidebar').classList.toggle('open', open);
@@ -1236,6 +1259,25 @@
 
     startLoginClock(0);
     const savedTok = (function() { try { return localStorage.getItem('pn_lasusua_gas_token'); } catch (e) { return null; } })();
+    if (savedTok) {
+      document.documentElement.classList.add('has-saved-session');
+      google.script.run.withSuccessHandler(sRes => {
+        TOKEN = savedTok;
+        if (sRes && sRes.user && sRes.user.role === 'ADMIN') {
+          const savedMenu = (function() { try { return localStorage.getItem('pn_lasusua_gas_menu'); } catch (e) { return null; } })();
+          enterAdmin(savedMenu && MENU_TITLES[savedMenu] ? savedMenu : 'statistik');
+        } else {
+          loadPetugas();
+        }
+      }).withFailureHandler(() => {
+        try { localStorage.removeItem('pn_lasusua_gas_token'); } catch (e) {}
+        TOKEN = null;
+        showView('view-login');
+        clearSessionSplash();
+      }).apiGetSession(savedTok);
+    } else {
+      clearSessionSplash();
+    }
     google.script.run.withSuccessHandler(res => {
       let offsetMs = 0;
       if (res.dateStr && res.timeStr) {
@@ -1246,21 +1288,9 @@
       document.getElementById('adm-header-time').textContent = res.displayWita;
       document.getElementById('setup-admin-box').classList.toggle('hidden', res.hasAdmin);
       document.getElementById('login-form-box').classList.toggle('hidden', !res.hasAdmin);
-      if (savedTok) {
-        google.script.run.withSuccessHandler(sRes => {
-          TOKEN = savedTok;
-          if (sRes && sRes.user && sRes.user.role === 'ADMIN') {
-            const savedMenu = (function() { try { return localStorage.getItem('pn_lasusua_gas_menu'); } catch (e) { return null; } })();
-            enterAdmin(savedMenu && MENU_TITLES[savedMenu] ? savedMenu : 'statistik');
-          } else {
-            loadPetugas();
-          }
-        }).withFailureHandler(() => {
-          try { localStorage.removeItem('pn_lasusua_gas_token'); } catch (e) {}
-          TOKEN = null;
-        }).apiGetSession(savedTok);
-      }
-    }).withFailureHandler(e => toast(e.message)).apiBootstrap();
+    }).withFailureHandler(e => {
+      if (!savedTok) toast(e.message);
+    }).apiBootstrap();
   }
 
   function handleSetupAdmin() {
@@ -1299,6 +1329,7 @@
       localStorage.removeItem('pn_lasusua_gas_menu');
     } catch (e) {}
     stopCamera();
+    clearSessionSplash();
     showView('view-login');
     init();
   }
