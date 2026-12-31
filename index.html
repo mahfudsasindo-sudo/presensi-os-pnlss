@@ -495,7 +495,7 @@
           <div id="pet-status-lepas" style="font-weight:700;font-size:15px;margin-top:4px;color:#062957">Belum presensi</div>
         </div>
       </div>
-      <div style="font-size:12px;color:#48607e;margin-bottom:12px">Tombol tersendiri, terpisah dari Presensi Masuk &amp; Pulang. Dapat digunakan pagi hari dari rumah meskipun ada jadwal jaga malam di tanggal yang sama.</div>
+      <div style="font-size:12px;color:#48607e;margin-bottom:12px">Tombol tersendiri, terpisah dari Presensi Masuk &amp; Pulang. Aktif 1× per hari dan dapat digunakan dari rumah maupun di luar area kantor.</div>
       <button id="btn-lepas-jaga" class="btn" style="width:100%;background:#062957" onclick="openCameraModal('LEPAS_JAGA')">Presensi Lepas Jaga</button>
     </div>
     <div class="card">
@@ -553,7 +553,6 @@
         <button class="adm-nav-item" data-menu="petugas" onclick="switchAdminMenu('petugas')"><span class="adm-nav-dot"></span>Data Petugas</button>
         <button class="adm-nav-item" data-menu="akun" onclick="switchAdminMenu('akun')"><span class="adm-nav-dot"></span>Akun Pengguna</button>
         <button class="adm-nav-item" data-menu="lokasi" onclick="switchAdminMenu('lokasi')"><span class="adm-nav-dot"></span>Lokasi Presensi</button>
-        <button class="adm-nav-item" data-menu="shift" onclick="switchAdminMenu('shift')"><span class="adm-nav-dot"></span>Shift Keamanan</button>
         <button class="adm-nav-item" data-menu="libur" onclick="switchAdminMenu('libur')"><span class="adm-nav-dot"></span>Hari Libur Kebersihan</button>
         <button class="adm-nav-item" data-menu="monitoring" onclick="switchAdminMenu('monitoring')"><span class="adm-nav-dot"></span>Monitoring Presensi</button>
         <button class="adm-nav-item" data-menu="izin" onclick="switchAdminMenu('izin')"><span class="adm-nav-dot"></span>Pengajuan Izin &amp; Sakit</button>
@@ -741,68 +740,7 @@
           </div>
         </div>
 
-        <!-- 5. SHIFT KEAMANAN -->
-        <div id="panel-shift" class="adm-panel hidden">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-            <div class="chart-toggle">
-              <button id="shf-tab-matriks" class="active" onclick="setShiftViewMode('matriks')">Tampilan Matriks</button>
-              <button id="shf-tab-daftar" onclick="setShiftViewMode('daftar')">Tampilan Daftar</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <input id="shf-bulan" type="month" onchange="loadAdminShifts()" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px" />
-              <button class="btn" style="padding:7px 12px;font-size:12px" onclick="toggleShiftGenBox(true)">Isi Otomatis 1 Bulan</button>
-            </div>
-          </div>
-
-          <div id="shf-gen-confirm" class="shf-gen-box hidden">
-            <span>Isi otomatis jadwal bulan terpilih dengan pola rotasi (<strong>Sen–Jum: 3P · 2M · 1O</strong>, <strong>Sab–Min: 2P · 2M · 2O</strong>)? Jadwal lama bulan ini akan diganti, lalu tetap bisa diklik satu per satu untuk tukar jaga.</span>
-            <div style="display:flex;gap:8px">
-              <button class="btn" style="background:#fff;color:#78350f;border:1px solid #fcd34d;padding:6px 12px;font-size:12px" onclick="toggleShiftGenBox(false)">Batal</button>
-              <button id="btn-shf-gen-ok" class="btn" style="padding:6px 12px;font-size:12px" onclick="adminGenerateMonthShifts()">Ya, Buat Jadwal</button>
-            </div>
-          </div>
-
-          <div id="shf-matriks-card" class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Matriks Jadwal Shift Bulanan</div>
-                <div class="card-sub">Klik kotak tanggal untuk mengganti: <strong>P</strong> (Siang/Pagi) → <strong>M</strong> (Malam) → <strong>O</strong> (Off / Lepas Jaga) → Kosong.</div>
-              </div>
-            </div>
-            <div id="shf-quota-bar" class="shf-quota-bar"></div>
-            <div id="shf-matrix-container" class="shf-matrix-wrap"></div>
-          </div>
-
-          <div id="shf-daftar-card" class="card hidden">
-            <div class="card-head">
-              <div class="card-title">Daftar Jadwal Shift</div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Tanggal Mulai</th><th>Petugas</th><th>Shift</th><th>Jam Kerja (WITA)</th><th class="t-right">Aksi</th></tr></thead>
-                <tbody id="adm-shift-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Input Rentang Tanggal (Opsional)</div>
-                <div class="card-sub">P (Shift Siang): 07.30–19.30 WITA · M (Shift Malam): 19.30–07.30 WITA hari berikutnya · O (Off / Lepas Jaga): 1× dari rumah (bebas radius kantor).</div>
-              </div>
-            </div>
-            <div class="grid">
-              <div class="field"><label>Petugas Keamanan</label><select id="shf-ptg"></select></div>
-              <div class="field"><label>Jenis Shift</label><select id="shf-jenis"><option value="SIANG">P · Shift Siang (07.30–19.30)</option><option value="MALAM">M · Shift Malam (19.30–07.30 +1)</option><option value="LEPAS_JAGA">O · Lepas Jaga / Off (Bebas GPS)</option></select></div>
-              <div class="field"><label>Tanggal Mulai</label><input id="shf-mulai" type="date" /></div>
-              <div class="field"><label>Tanggal Selesai</label><input id="shf-selesai" type="date" /></div>
-            </div>
-            <button class="btn" onclick="adminAssignShift()">Simpan Jadwal Shift</button>
-          </div>
-        </div>
-
-        <!-- 6. HARI LIBUR KEBERSIHAN -->
+        <!-- HARI LIBUR KEBERSIHAN -->
         <div id="panel-libur" class="adm-panel hidden">
           <div class="grid-2">
             <div class="card">
@@ -1200,7 +1138,6 @@
     petugas: 'Manajemen Data Petugas',
     akun: 'Manajemen Akun Pengguna',
     lokasi: 'Pengaturan Lokasi Presensi',
-    shift: 'Pengaturan Shift Keamanan',
     libur: 'Hari Libur Kebersihan',
     monitoring: 'Monitoring Presensi',
     izin: 'Pengajuan Izin & Sakit',
@@ -1291,10 +1228,9 @@
     const m = now.getMonth() + 1;
     const mStr = String(m).padStart(2, '0');
     const dStr = y + '-' + mStr + '-' + String(now.getDate()).padStart(2, '0');
-    ['shf-mulai','shf-selesai','lbr-tgl','pkh-tgl'].forEach(id => {
+    ['lbr-tgl','pkh-tgl'].forEach(id => {
       const f = document.getElementById(id); if (f && !f.value) f.value = dStr;
     });
-    const sb = document.getElementById('shf-bulan'); if (sb) sb.value = y + '-' + mStr;
     ['rkp-bulan','pdf-bulan'].forEach(id => { const f = document.getElementById(id); if (f) f.value = m; });
     ['rkp-tahun','pdf-tahun'].forEach(id => { const f = document.getElementById(id); if (f) f.value = y; });
 
@@ -1374,24 +1310,22 @@
       LAST_DASHBOARD = data;
       document.getElementById('pet-nama').textContent = data.petugas.nama_lengkap;
       document.getElementById('pet-meta').textContent = data.petugas.kategori + ' · ID ' + (data.petugas.nip_atau_id || data.petugas.petugas_id);
-      const isLJ = data.assignment.jenisShift === 'LEPAS_JAGA';
       const isKeamanan = String(data.petugas.kategori) === 'KEAMANAN';
       const isKebersihan = String(data.petugas.kategori) === 'KEBERSIHAN';
       const istM = data.assignment.jamIstirahatMulai || '10:30';
       const istS = data.assignment.jamIstirahatSelesai || '15:00';
       document.getElementById('pet-jadwal').textContent =
+        isKeamanan ? ('Tanggal ' + data.assignment.tanggalPenugasan + ' · Presensi Fleksibel Keamanan (Masuk · Pulang · Lepas Jaga)') :
         data.assignment.isLibur ? 'Hari Libur: ' + data.assignment.keteranganLibur :
-        data.assignment.tidakDijadwalkan ? 'Belum ada penugasan shift dari Admin' :
-        isLJ ? 'Jadwal ' + data.assignment.tanggalPenugasan + ': Lepas Jaga (Gunakan Tombol Presensi Lepas Jaga)' :
-        'Jadwal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA' + (isKebersihan ? ' · Istirahat ' + istM + ' – ' + istS : (data.assignment.lintasHari ? ' (+1 hr)' : ''));
-      document.getElementById('pet-status-masuk').textContent = isLJ ?
-        'Tidak diperlukan (gunakan tombol Lepas Jaga)' :
-        (data.assignment.masuk ? data.assignment.masuk.waktu_server_wita + ' (' + data.assignment.masuk.status_waktu + ')' : 'Belum presensi');
-      document.getElementById('pet-status-pulang').textContent = isLJ ?
-        'Tidak diperlukan (gunakan tombol Lepas Jaga)' :
-        (data.assignment.pulang ? data.assignment.pulang.waktu_server_wita + ' (' + data.assignment.pulang.status_waktu + ')' : 'Belum presensi');
-      document.getElementById('btn-masuk').disabled = isLJ || Boolean(data.assignment.masuk) || data.assignment.isLibur || data.assignment.tidakDijadwalkan || Boolean(data.assignment.izin);
-      document.getElementById('btn-pulang').disabled = isLJ || !data.assignment.masuk || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
+        'Jadwal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA · Istirahat ' + istM + ' – ' + istS;
+      document.getElementById('pet-status-masuk').textContent = data.assignment.masuk
+        ? (data.assignment.masuk.waktu_server_wita + (isKeamanan ? ' (TERCATAT)' : ' (' + data.assignment.masuk.status_waktu + ')'))
+        : (isKeamanan ? 'Belum presensi (aktif · dalam radius kantor)' : 'Belum presensi');
+      document.getElementById('pet-status-pulang').textContent = data.assignment.pulang
+        ? (data.assignment.pulang.waktu_server_wita + (isKeamanan ? ' (TERCATAT)' : ' (' + data.assignment.pulang.status_waktu + ')'))
+        : (isKeamanan ? 'Belum presensi (aktif · dalam radius kantor)' : 'Belum presensi');
+      document.getElementById('btn-masuk').disabled = Boolean(data.assignment.masuk) || data.assignment.isLibur || Boolean(data.assignment.izin);
+      document.getElementById('btn-pulang').disabled = (isKebersihan && !data.assignment.masuk) || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
 
       const breakGrid = document.getElementById('kebersihan-break-grid');
       if (breakGrid) {
@@ -1691,7 +1625,6 @@
     else if (ACTIVE_MENU === 'petugas') loadAdminPetugas();
     else if (ACTIVE_MENU === 'akun') loadAdminUsers();
     else if (ACTIVE_MENU === 'lokasi') loadAdminLokasi();
-    else if (ACTIVE_MENU === 'shift') loadAdminShifts();
     else if (ACTIVE_MENU === 'libur') loadAdminLibur();
     else if (ACTIVE_MENU === 'monitoring') loadAdminMonitoring();
     else if (ACTIVE_MENU === 'izin') loadAdminIzin();
@@ -1844,17 +1777,14 @@
     }).withFailureHandler(e => toast(e.message)).apiGetAllPetugas(TOKEN);
   }
   function fillPetugasSelects(list) {
-    const shfSel = clearEl('shf-ptg');
     const pkhSel = clearEl('pkh-ptg');
     const monSel = clearEl('mon-ptg');
     const accSel = clearEl('adm-acc-ptg');
     if (monSel) monSel.appendChild(new Option('Semua Petugas', 'SEMUA'));
-    if (shfSel) shfSel.appendChild(new Option('Pilih Satpam...', ''));
     if (pkhSel) pkhSel.appendChild(new Option('Pilih Petugas Kebersihan...', ''));
     if (accSel) accSel.appendChild(new Option('Pilih Petugas...', ''));
     list.forEach(p => {
       if (monSel) monSel.appendChild(new Option(p.nama_lengkap, p.petugas_id));
-      if (shfSel && p.kategori === 'KEAMANAN') shfSel.appendChild(new Option(p.nama_lengkap, p.petugas_id));
       if (pkhSel && p.kategori === 'KEBERSIHAN') pkhSel.appendChild(new Option(p.nama_lengkap, p.petugas_id));
       if (accSel && !p.username) accSel.appendChild(new Option(p.nama_lengkap + ' (' + p.kategori + ')', p.petugas_id));
     });
@@ -2032,208 +1962,6 @@
     }, e => toast('Gagal GPS: ' + e.message), { enableHighAccuracy: true });
   }
 
-  let SHIFT_VIEW_MODE = 'matriks';
-  let CACHE_SHIFTS = [];
-  const SHF_DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  const SHF_CYCLE = ['', 'SIANG', 'MALAM', 'LEPAS_JAGA'];
-
-  function setShiftViewMode(mode) {
-    SHIFT_VIEW_MODE = mode;
-    document.getElementById('shf-tab-matriks').classList.toggle('active', mode === 'matriks');
-    document.getElementById('shf-tab-daftar').classList.toggle('active', mode === 'daftar');
-    document.getElementById('shf-matriks-card').classList.toggle('hidden', mode !== 'matriks');
-    document.getElementById('shf-daftar-card').classList.toggle('hidden', mode !== 'daftar');
-  }
-
-  function toggleShiftGenBox(show) {
-    document.getElementById('shf-gen-confirm').classList.toggle('hidden', !show);
-  }
-
-  function adminGenerateMonthShifts() {
-    const bulan = document.getElementById('shf-bulan').value;
-    const btn = document.getElementById('btn-shf-gen-ok');
-    btn.disabled = true;
-    btn.textContent = 'Memproses...';
-    google.script.run.withSuccessHandler(r => {
-      btn.disabled = false;
-      btn.textContent = 'Ya, Buat Jadwal';
-      toggleShiftGenBox(false);
-      toast('Jadwal otomatis ' + bulan + ' berhasil dibuat (' + r.officerCount + ' petugas × ' + r.daysInMonth + ' hari).');
-      loadAdminShifts();
-    }).withFailureHandler(e => {
-      btn.disabled = false;
-      btn.textContent = 'Ya, Buat Jadwal';
-      toast(e.message);
-    }).apiGenerateMonthShifts(TOKEN, bulan);
-  }
-
-  function renderShiftMatrix(bulan, rows) {
-    const qBar = clearEl('shf-quota-bar');
-    const wrap = clearEl('shf-matrix-container');
-    const officers = CACHE_PETUGAS
-      .filter(p => String(p.kategori) === 'KEAMANAN' && String(p.aktif) === 'YA')
-      .sort((a, b) => String(a.nama_lengkap).localeCompare(String(b.nama_lengkap)));
-    if (!officers.length) {
-      wrap.appendChild(el('div', 'Belum ada petugas keamanan aktif.', 'empty-state'));
-      return;
-    }
-    const parts = String(bulan || '').split('-');
-    const year = Number(parts[0]) || 2026;
-    const month = Number(parts[1]) || 1;
-    const dayCount = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    const cellMap = {};
-    rows.forEach(s => {
-      cellMap[String(s.petugas_id) + '|' + String(s.tanggal_penugasan)] = String(s.jenis_shift);
-    });
-    const days = [];
-    for (let d = 1; d <= dayCount; d++) {
-      const ds = year + '-' + String(month).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      const dow = new Date(Date.UTC(year, month - 1, d)).getUTCDay();
-      days.push({ d: d, ds: ds, dow: dow, name: SHF_DAY_NAMES[dow], wknd: dow === 0 || dow === 6 });
-    }
-    const summary = days.map(day => {
-      let p = 0, m = 0, o = 0;
-      officers.forEach(pet => {
-        const v = cellMap[String(pet.petugas_id) + '|' + day.ds] || '';
-        if (v === 'SIANG') p++;
-        else if (v === 'MALAM') m++;
-        else if (v === 'LEPAS_JAGA') o++;
-      });
-      const tp = day.wknd ? 2 : 3;
-      const tm = 2;
-      const to = day.wknd ? 2 : 1;
-      const empty = p === 0 && m === 0 && o === 0;
-      const ok = p === tp && m === tm && o === to;
-      return { day: day, p: p, m: m, o: o, tp: tp, tm: tm, to: to, empty: empty, ok: ok };
-    });
-    const filled = summary.filter(s => !s.empty);
-    const bad = summary.filter(s => !s.empty && !s.ok);
-
-    qBar.appendChild(el('span', 'Aturan: Sen–Jum 3P · 2M · 1O  |  Sab–Min 2P · 2M · 2O'));
-    if (!filled.length) {
-      qBar.appendChild(el('span', 'Belum ada jadwal bulan ini', 'card-sub'));
-    } else if (!bad.length) {
-      const okEl = el('span', '✓ Semua ' + filled.length + ' hari sesuai kuota');
-      okEl.style.color = '#15803d'; okEl.style.fontWeight = '700';
-      qBar.appendChild(okEl);
-    } else {
-      const badEl = el('span', '! ' + bad.length + ' tanggal belum sesuai: ' + bad.slice(0, 4).map(x => x.day.d + ' ' + x.day.name).join(', ') + (bad.length > 4 ? ', ...' : ''));
-      badEl.style.color = '#b45309'; badEl.style.fontWeight = '700';
-      qBar.appendChild(badEl);
-    }
-
-    const tbl = el('table', null, 'shf-matrix');
-    const thead = el('thead');
-    const htr = el('tr');
-    htr.appendChild(el('th', 'Nama Petugas', 'shf-sticky'));
-    days.forEach(day => {
-      const th = el('th', null, day.wknd ? 'shf-wknd' : '');
-      th.appendChild(el('div', String(day.d)));
-      const dn = el('div', day.name); dn.style.fontSize = '9px'; dn.style.fontWeight = '500';
-      th.appendChild(dn);
-      htr.appendChild(th);
-    });
-    htr.appendChild(el('th', 'P')); htr.appendChild(el('th', 'M')); htr.appendChild(el('th', 'O'));
-    thead.appendChild(htr);
-    tbl.appendChild(thead);
-
-    const tbody = el('tbody');
-    officers.forEach(pet => {
-      const tr = el('tr');
-      tr.appendChild(el('td', pet.nama_lengkap, 'shf-sticky'));
-      let rp = 0, rm = 0, ro = 0;
-      days.forEach(day => {
-        const key = String(pet.petugas_id) + '|' + day.ds;
-        const val = cellMap[key] || '';
-        if (val === 'SIANG') rp++;
-        else if (val === 'MALAM') rm++;
-        else if (val === 'LEPAS_JAGA') ro++;
-        const td = el('td');
-        const lbl = val === 'SIANG' ? 'P' : (val === 'MALAM' ? 'M' : (val === 'LEPAS_JAGA' ? 'O' : '·'));
-        const cls = 'shf-cell-btn' + (val === 'SIANG' ? ' shf-p' : (val === 'MALAM' ? ' shf-m' : (val === 'LEPAS_JAGA' ? ' shf-o' : '')));
-        const btn = el('button', lbl, cls);
-        btn.onclick = () => {
-          const next = SHF_CYCLE[(SHF_CYCLE.indexOf(val) + 1) % SHF_CYCLE.length];
-          btn.disabled = true; btn.textContent = '…';
-          google.script.run.withSuccessHandler(() => loadAdminShifts())
-            .withFailureHandler(e => { btn.disabled = false; toast(e.message); })
-            .apiSetShiftCell(TOKEN, { petugasId: pet.petugas_id, tanggalPenugasan: day.ds, jenisShift: next });
-        };
-        td.appendChild(btn);
-        tr.appendChild(td);
-      });
-      tr.appendChild(el('td', String(rp)));
-      tr.appendChild(el('td', String(rm)));
-      tr.appendChild(el('td', String(ro)));
-      tbody.appendChild(tr);
-    });
-
-    const addSumRow = (title, field, targetField) => {
-      const tr = el('tr', null, 'shf-sum-row');
-      tr.appendChild(el('td', title, 'shf-sticky'));
-      let total = 0;
-      summary.forEach(s => {
-        total += s[field];
-        const cls = (!s.empty && s[field] !== s[targetField]) ? 'shf-sum-bad' : '';
-        tr.appendChild(el('td', String(s[field]), cls));
-      });
-      const tdT = el('td', String(total)); tdT.colSpan = 3; tr.appendChild(tdT);
-      tbody.appendChild(tr);
-    };
-    addSumRow('Total P (Siang)', 'p', 'tp');
-    addSumRow('Total M (Malam)', 'm', 'tm');
-    addSumRow('Total O (Off)', 'o', 'to');
-
-    const ctr = el('tr', null, 'shf-sum-row');
-    ctr.appendChild(el('td', 'Cek Kuota', 'shf-sticky'));
-    summary.forEach(s => {
-      const td = el('td', s.empty ? '–' : (s.ok ? '✓' : '!'), s.empty ? '' : (s.ok ? 'shf-chk-ok' : 'shf-chk-bad'));
-      td.title = s.empty ? ('Target: ' + s.tp + 'P·' + s.tm + 'M·' + s.to + 'O') : (s.ok ? 'Sesuai' : ('Saat ini ' + s.p + 'P·' + s.m + 'M·' + s.o + 'O (target ' + s.tp + 'P·' + s.tm + 'M·' + s.to + 'O)'));
-      ctr.appendChild(td);
-    });
-    const tdEnd = el('td', 'Total'); tdEnd.colSpan = 3; ctr.appendChild(tdEnd);
-    tbody.appendChild(ctr);
-
-    tbl.appendChild(tbody);
-    wrap.appendChild(tbl);
-  }
-
-  function loadAdminShifts() {
-    loadAdminPetugas(() => {
-      const bulan = document.getElementById('shf-bulan').value;
-      google.script.run.withSuccessHandler(rows => {
-        CACHE_SHIFTS = rows || [];
-        renderShiftMatrix(bulan, CACHE_SHIFTS);
-        const tbody = clearEl('adm-shift-tbody');
-        if (!rows.length) {
-          const tr = el('tr'); const td = el('td', 'Belum ada jadwal shift pada bulan ini.', 'empty-state'); td.colSpan = 5; tr.appendChild(td); tbody.appendChild(tr); return;
-        }
-        rows.forEach(s => {
-          const pet = CACHE_PETUGAS.find(p => p.petugas_id === String(s.petugas_id));
-          const tr = el('tr');
-          tr.appendChild(el('td', s.tanggal_penugasan, 'mono'));
-          tr.appendChild(el('td', pet ? pet.nama_lengkap : s.petugas_id));
-          const j = String(s.jenis_shift);
-          const lbl = j === 'LEPAS_JAGA' ? 'O · LEPAS JAGA' : (j === 'MALAM' ? 'M · MALAM' : 'P · SIANG');
-          tr.appendChild(el('td', lbl, 'txt-ok'));
-          tr.appendChild(el('td', j === 'LEPAS_JAGA' ? 'Bebas Radius GPS · 1× Lepas Jaga' : (s.jam_masuk + ' – ' + s.jam_pulang + (String(s.lintas_hari) === 'YA' ? ' (+1 hr)' : '')), 'mono'));
-          const tdA = el('td', null, 't-right');
-          const b = el('button', 'Hapus', 'btn-link danger');
-          b.onclick = () => google.script.run.withSuccessHandler(() => loadAdminShifts()).apiDeleteShift(TOKEN, s.shift_id);
-          tdA.appendChild(b); tr.appendChild(tdA); tbody.appendChild(tr);
-        });
-      }).apiGetShifts(TOKEN, bulan);
-    });
-  }
-  function adminAssignShift() {
-    google.script.run.withSuccessHandler(r => { toast('Berhasil menyimpan ' + r.count + ' hari shift.'); loadAdminShifts(); })
-      .withFailureHandler(e => toast(e.message)).apiAssignShift(TOKEN, {
-        petugasId: document.getElementById('shf-ptg').value,
-        jenisShift: document.getElementById('shf-jenis').value,
-        tanggalMulai: document.getElementById('shf-mulai').value,
-        tanggalSelesai: document.getElementById('shf-selesai').value,
-      });
-  }
 
   function loadAdminLibur() {
     loadAdminPetugas(() => {
