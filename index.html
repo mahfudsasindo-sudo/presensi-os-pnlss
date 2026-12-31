@@ -908,6 +908,11 @@
               <div class="field"><label>Istirahat Selesai</label><input id="set-keb-ist-selesai" type="time" /></div>
               <div class="field"><label>Jam Pulang</label><input id="set-keb-pulang" type="time" /></div>
             </div>
+            <div style="margin:14px 0 8px;font-weight:700;font-size:13px;color:var(--navy)">Jam Kerja Petugas Keamanan (WITA)</div>
+            <div class="grid">
+              <div class="field"><label>Jam Masuk Keamanan</label><input id="set-kam-masuk" type="time" /></div>
+              <div class="field"><label>Jam Pulang Keamanan</label><input id="set-kam-pulang" type="time" /></div>
+            </div>
             <div class="grid">
               <div class="field"><label>Jabatan Pejabat Mengetahui</label><input id="set-pj1-jab" /></div>
               <div class="field"><label>Nama Pejabat Mengetahui</label><input id="set-pj1-nama" /></div>
@@ -1346,15 +1351,15 @@
       const istM = data.assignment.jamIstirahatMulai || '10:30';
       const istS = data.assignment.jamIstirahatSelesai || '15:00';
       document.getElementById('pet-jadwal').textContent =
-        isKeamanan ? ('Tanggal ' + data.assignment.tanggalPenugasan + ' · Presensi Fleksibel Keamanan (Masuk · Pulang · Lepas Jaga)') :
+        isKeamanan ? ('Tanggal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA · Masuk · Pulang · Lepas Jaga') :
         data.assignment.isLibur ? 'Hari Libur: ' + data.assignment.keteranganLibur :
         'Jadwal ' + data.assignment.tanggalPenugasan + ': ' + data.assignment.jamMasuk + ' – ' + data.assignment.jamPulang + ' WITA · Istirahat ' + istM + ' – ' + istS;
       document.getElementById('pet-status-masuk').textContent = data.assignment.masuk
-        ? (data.assignment.masuk.waktu_server_wita + (isKeamanan ? ' (TERCATAT)' : ' (' + data.assignment.masuk.status_waktu + ')'))
-        : (isKeamanan ? 'Belum presensi (aktif · dalam radius kantor)' : 'Belum presensi');
+        ? (data.assignment.masuk.waktu_server_wita + ' (' + data.assignment.masuk.status_waktu + ')')
+        : (isKeamanan ? 'Lewat pukul ' + data.assignment.jamMasuk + ' WITA tercatat TERLAMBAT' : 'Belum presensi');
       document.getElementById('pet-status-pulang').textContent = data.assignment.pulang
-        ? (data.assignment.pulang.waktu_server_wita + (isKeamanan ? ' (TERCATAT)' : ' (' + data.assignment.pulang.status_waktu + ')'))
-        : (isKeamanan ? 'Belum presensi (aktif · dalam radius kantor)' : 'Belum presensi');
+        ? (data.assignment.pulang.waktu_server_wita + ' (' + data.assignment.pulang.status_waktu + ')')
+        : (isKeamanan ? 'Sebelum pukul ' + data.assignment.jamPulang + ' WITA tercatat PULANG CEPAT' : 'Belum presensi');
       document.getElementById('btn-masuk').disabled = Boolean(data.assignment.masuk) || data.assignment.isLibur || Boolean(data.assignment.izin);
       document.getElementById('btn-pulang').disabled = (isKebersihan && !data.assignment.masuk) || Boolean(data.assignment.pulang) || data.assignment.isLibur || Boolean(data.assignment.izin);
 
@@ -2209,6 +2214,8 @@
       document.getElementById('set-keb-ist-mulai').value = s.jam_istirahat_mulai_kebersihan || '10:30';
       document.getElementById('set-keb-ist-selesai').value = s.jam_istirahat_selesai_kebersihan || '15:00';
       document.getElementById('set-keb-pulang').value = s.jam_pulang_kebersihan || '17:00';
+      document.getElementById('set-kam-masuk').value = s.jam_masuk_keamanan || '07:00';
+      document.getElementById('set-kam-pulang').value = s.jam_pulang_keamanan || '19:00';
       document.getElementById('set-pj1-jab').value = s.pejabat_mengetahui_jabatan || '';
       document.getElementById('set-pj1-nama').value = s.pejabat_mengetahui_nama || '';
       document.getElementById('set-pj1-nip').value = s.pejabat_mengetahui_nip || '';
@@ -2228,6 +2235,8 @@
         jam_istirahat_mulai_kebersihan: document.getElementById('set-keb-ist-mulai').value || '10:30',
         jam_istirahat_selesai_kebersihan: document.getElementById('set-keb-ist-selesai').value || '15:00',
         jam_pulang_kebersihan: document.getElementById('set-keb-pulang').value || '17:00',
+        jam_masuk_keamanan: document.getElementById('set-kam-masuk').value || '07:00',
+        jam_pulang_keamanan: document.getElementById('set-kam-pulang').value || '19:00',
         pejabat_mengetahui_jabatan: document.getElementById('set-pj1-jab').value,
         pejabat_mengetahui_nama: document.getElementById('set-pj1-nama').value,
         pejabat_mengetahui_nip: document.getElementById('set-pj1-nip').value,
